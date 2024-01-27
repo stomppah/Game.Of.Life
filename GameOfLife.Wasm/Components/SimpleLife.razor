@@ -1,0 +1,162 @@
+﻿@using GameOfLife.Wasm.Models
+@using Microsoft.AspNetCore.Components.Web
+@using System.Text.Json;
+@inject IJSRuntime _jsRuntime;
+
+<h3>SimpleLife</h3>
+
+@code
+{
+    private const int SpaceForButtons = 30;
+
+    ElementReference _canvasRef;
+
+    private Life? _life;
+    private int _cellEdgeAndSpacingLength;
+    private double _cellEdgeLength;
+    private int _canvasWidth;
+    private int _canvasHeight;
+
+    [Parameter]
+    public int Columns { get; set; }
+
+    [Parameter]
+    public int Rows { get; set; }
+
+    [Parameter]
+    public int PixelWidth { get; set; }
+
+    [Parameter]
+    public int PixelHeight { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        InitData();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        var mask = new byte[Rows][];
+        for (var row = 0; row < Rows; row++)
+        {
+            mask[row] = new byte[Columns];
+            for (var col = 0; col < Columns; col++)
+            {
+                var currentCell = _life.Cells[row][col];
+                mask[row][col] = (byte)currentCell.CurrentState;
+            }
+        }
+        var maskColors = new[] { "black", "red" };
+
+        await _jsRuntime.InvokeVoidAsync("renderCellsOnCanvas", _canvasRef, mask, maskColors, _cellEdgeAndSpacingLength, _cellEdgeLength);
+    }
+
+    private void InitData()
+    {
+        _life = new Life(Rows, Columns);
+
+        // Glider
+        _life.Toggle(2, 2);
+        _life.Toggle(3, 2);
+        _life.Toggle(4, 2);
+        _life.Toggle(4, 1);
+        _life.Toggle(3, 0);
+
+        UpdateCellAndCanvasSize();
+    }
+
+    private void InitData(Cell[][] cells)
+    {
+        _life = new Life(cells);
+
+        UpdateCellAndCanvasSize();
+    }
+
+    private void UpdateCellAndCanvasSize()
+    {
+        _cellEdgeAndSpacingLength = Math.Min(PixelWidth / Columns, (PixelHeight - SpaceForButtons) / Rows);
+        _cellEdgeLength = 0.9 * _cellEdgeAndSpacingLength;
+
+        _canvasWidth = _cellEdgeAndSpacingLength * Columns;
+        _canvasHeight = _cellEdgeAndSpacingLength * Rows;
+    }
+
+    private void OnCanvasClick(double pixelX, double pixelY)
+    {
+        if (pixelX < 0 || pixelX > _canvasWidth)
+        {
+            return;
+        }
+        if (pixelY < 0 || pixelY > _canvasHeight)
+        {
+            return;
+        }
+
+        // Translate pixel coordinates to rows and columns
+        var clickedRow = (int)((pixelY / _canvasHeight) * Rows);
+        var clickedCol = (int)((pixelX / _canvasWidth) * Columns);
+
+        _life?.Toggle(clickedRow, clickedCol);
+    }
+
+    private void OnTickClicked()
+    {
+        _life?.Tick();
+    }
+
+    private void OnClear()
+    {
+        InitData();
+    }
+
+    private async Task OnDownload()
+    {
+        var cellsJsonStr = JsonSerializer.Serialize(_life?.Cells);
+        var fileName = $"game state {DateTime.Now.ToShortDateString()} {DateTime.Now.ToShortTimeString()}.json";
+        await _jsRuntime.InvokeAsync<bool>("downloadStringAsFile", cellsJsonStr, fileName);
+    }
+
+    private async Task OnSelectedFileChanged(InputFileChangeEventArgs eventArgs)
+    {
+        if (!eventArgs.File.Name.EndsWith(".json"))
+        {
+            Console.WriteLine("Stick to JSON files");
+            return;
+        }
+
+        using var fileStream = eventArgs.File.OpenReadStream();
+        var deserializedCells = await JsonSerializer.DeserializeAsync<Cell[][]>(fileStream);
+        if (deserializedCells == null)
+        {
+            Console.WriteLine("Couldn't deserialize the cells. So sad.");
+        }
+
+        if (deserializedCells.Length != Rows || deserializedCells[0].Length != Columns)
+        {
+            Console.WriteLine($"Expected to load cells with {Rows} rows and {Columns} columns");
+            return;
+        }
+
+        InitData(deserializedCells);
+    }
+}
+
+@if (_life != null)
+{
+    <div>
+        <canvas width="@_canvasWidth"
+                height="@_canvasHeight"
+                @ref="@_canvasRef"
+                @onclick="@(e => OnCanvasClick(e.OffsetX, e.OffsetY))">
+        </canvas>
+    </div>
+
+    <button @onclick=@(e => OnTickClicked()) class="btn btn-primary">Tick</button>
+    <button @onclick=@(e => OnClear()) class="btn btn-primary">Clear</button>
+    <button @onclick=@OnDownload class="btn btn-primary">Save</button>
+    <InputFile OnChange="@OnSelectedFileChanged" class="btn"></InputFile>
+}
+else
+{
+    <div>get a Life</div>
+}

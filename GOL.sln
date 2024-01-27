@@ -15,13 +15,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "GameOfLife.PerformanceTest"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "GameOfLife.Services", "GameOfLife.Services\GameOfLife.Services.csproj", "{4FB41F05-13E4-4CAC-8559-5DF599FE2B78}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "GameOfLife.Blazor", "GameOfLife.Blazor\GameOfLife.Blazor.csproj", "{00E56284-6AD1-4F17-939C-3718FE8DB51A}"
-EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "GameOfLife.Web", "GameOfLife.Web\GameOfLife.Web.csproj", "{965B9308-A065-42D4-B233-5EFDDEA4A368}"
-EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GameOfLife.WebAssembly", "GameOfLife.WebAssembly\GameOfLife.WebAssembly\GameOfLife.WebAssembly.csproj", "{A67BD4DF-EFD7-4043-BE2B-BE1B12ACB736}"
-EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GameOfLife.WebAssembly.Client", "GameOfLife.WebAssembly\GameOfLife.WebAssembly.Client\GameOfLife.WebAssembly.Client.csproj", "{615D72CF-FF12-4DBD-867A-336B069C4653}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "GameOfLife.Wasm", "GameOfLife.Wasm\GameOfLife.Wasm.csproj", "{E9C69C26-8063-44FD-BA86-CB931D4EC734}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -53,22 +47,10 @@ Global
 		{4FB41F05-13E4-4CAC-8559-5DF599FE2B78}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{4FB41F05-13E4-4CAC-8559-5DF599FE2B78}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{4FB41F05-13E4-4CAC-8559-5DF599FE2B78}.Release|Any CPU.Build.0 = Release|Any CPU
-		{00E56284-6AD1-4F17-939C-3718FE8DB51A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{00E56284-6AD1-4F17-939C-3718FE8DB51A}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{00E56284-6AD1-4F17-939C-3718FE8DB51A}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{00E56284-6AD1-4F17-939C-3718FE8DB51A}.Release|Any CPU.Build.0 = Release|Any CPU
-		{965B9308-A065-42D4-B233-5EFDDEA4A368}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{965B9308-A065-42D4-B233-5EFDDEA4A368}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{965B9308-A065-42D4-B233-5EFDDEA4A368}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{965B9308-A065-42D4-B233-5EFDDEA4A368}.Release|Any CPU.Build.0 = Release|Any CPU
-		{A67BD4DF-EFD7-4043-BE2B-BE1B12ACB736}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{A67BD4DF-EFD7-4043-BE2B-BE1B12ACB736}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{A67BD4DF-EFD7-4043-BE2B-BE1B12ACB736}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{A67BD4DF-EFD7-4043-BE2B-BE1B12ACB736}.Release|Any CPU.Build.0 = Release|Any CPU
-		{615D72CF-FF12-4DBD-867A-336B069C4653}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{615D72CF-FF12-4DBD-867A-336B069C4653}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{615D72CF-FF12-4DBD-867A-336B069C4653}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{615D72CF-FF12-4DBD-867A-336B069C4653}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E9C69C26-8063-44FD-BA86-CB931D4EC734}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E9C69C26-8063-44FD-BA86-CB931D4EC734}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E9C69C26-8063-44FD-BA86-CB931D4EC734}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E9C69C26-8063-44FD-BA86-CB931D4EC734}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
