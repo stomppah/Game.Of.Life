@@ -9,7 +9,7 @@
 namespace GameOfLife.UI
 {
     using GameOfLife.Library;
-    using GameOfLife.Services;
+    // using GameOfLife.Services;
     using System;
     using System.Drawing;
     using System.IO;
@@ -36,11 +36,15 @@ namespace GameOfLife.UI
 
         public MainForm(int rows, int columns)
         {
-            this.cellPixelSize = (BitmapHeight / rows);
-            this.lifeGrid = new LifeGrid(rows, columns, CellFactory.GetCell()) ;
+
+            this.lifeGrid = new LifeGrid(rows, columns, CellFactory.GetCell());
             this.lifeGrid.Randomise();
+
+            // gfx
+            this.cellPixelSize = (BitmapHeight / rows);
             this.bitmap = new Bitmap(BitmapWidth, BitmapHeight);
             this.graphics = Graphics.FromImage(bitmap);
+
             this.client = new ConwaysClient();
 
             InitializeComponent();
@@ -168,6 +172,10 @@ namespace GameOfLife.UI
             m_MouseDown = false;
         }
 
+        private void canvas_Click(object sender, EventArgs e)
+        {
+
+        }
     }
 
 }
