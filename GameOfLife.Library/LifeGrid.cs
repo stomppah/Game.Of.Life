@@ -1,7 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
+using System;
 using System.Runtime.Serialization;
-using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace GameOfLife.Library
@@ -9,14 +8,16 @@ namespace GameOfLife.Library
     [Serializable()]
     public class LifeGrid : ICell, ISerializable
     {
-        int gridHeight;
-        int gridWidth;
-        private readonly ICell prototype;
+        private readonly int gridHeight;
+        private readonly int gridWidth;
+
         public CellState[,] CurrentState;
         private CellState[,] nextState;
 
         public ICell[,] CurrentGrid;
         private ICell[,] nextGrid;
+
+        public CellState State => CellState.Dead;
 
         public LifeGrid(int gridHeight, int gridWidth) : this(gridHeight, gridWidth, CellFactory.GetCell()) { }
 
@@ -28,78 +29,40 @@ namespace GameOfLife.Library
             CurrentState = new CellState[gridHeight, gridWidth];
             nextState = new CellState[gridHeight, gridWidth];
 
-            this.prototype = prototype;
-
-            this.CurrentGrid = new ICell[gridHeight, gridWidth];
-            this.nextGrid = new ICell[gridHeight, gridWidth];
+            CurrentGrid = new ICell[gridHeight, gridWidth];
+            nextGrid = new ICell[gridHeight, gridWidth];
 
             Parallel.For(0, gridHeight, row =>
             {
                 for (int col = 0; col < gridWidth; col++)
                 {
                     CurrentState[row, col] = CellState.Dead;
-                    CurrentGrid[row, col] = prototype.Create();
-                    nextGrid[row, col] = prototype.Create();
+                    nextState[row, col] = CellState.Dead;
+                    CurrentGrid[row, col] = CellFactory.GetCell(CellState.Dead);
+                    nextGrid[row, col] = CellFactory.GetCell(CellState.Dead);
                 }
             });
         }
 
         public ICell Create()
         {
-            return new LifeGrid(gridHeight, gridWidth, CurrentGrid[0, 0]);
+            return new LifeGrid(gridHeight, gridWidth);
         }
 
         public void UpdateState()
         {
-            UpdateCellState();
-            UpdateCellNeighbours();
-            UpdateGrids();
-        }
-
-        private void UpdateCellState()
-        {
             Parallel.For(0, gridHeight, row =>
             {
                 for (int col = 0; col < gridWidth; col++)
                 {
-                    var resident = CurrentGrid[row, col] as Resident;
-                    if (resident.LiveNeighbors <= 0 && resident.State == CellState.Dead)
-                    {
-                        nextGrid[row, col] = resident;
-                    }
-                    else
-                    {
-                        (nextGrid[row, col] as Resident).State = LifeRules.GetNewState(resident.State, resident.LiveNeighbors);
-                    }
+                    int liveNeighbours = GetLiveNeighbours(CurrentState, row, col);
+                    var newState = LifeRules.GetNewState(CurrentState[row, col], liveNeighbours);
+                    nextState[row, col] = newState;
+                    nextGrid[row, col] = CellFactory.GetCell(newState);
                 }
             });
-        }
 
-        private void UpdateCellNeighbours()
-        {
-            Parallel.For(0, gridHeight, row =>
-            {
-                for (int col = 0; col < gridWidth; col++)
-                {
-                    if ((nextGrid[row, col] as Resident).State == CellState.Alive)
-                    {
-                        UpdateNeighbours(row, col);
-                    }
-                }
-            });
-        }
-
-        private void UpdateGrids()
-        {
-            CurrentGrid = nextGrid;
-            nextGrid = new ICell[gridHeight, gridWidth];
-            Parallel.For(0, gridHeight, row =>
-            {
-                for (int col = 0; col < gridWidth; col++)
-                {
-                    nextGrid[row, col] = prototype.Create();
-                }
-            });
+            SwapBuffers();
         }
 
         public void AddAliveCell(int x, int y, int cellPixelSize)
@@ -107,31 +70,16 @@ namespace GameOfLife.Library
             int row = y / cellPixelSize;
             int col = x / cellPixelSize;
 
-            (CurrentGrid[row, col] as Resident).State = CellState.Alive;
-            (CurrentGrid[row, col] as Resident).LiveNeighbors = GetLiveNeighbours(row, col);
-        }
-
-        private void UpdateNeighbours(int positionX, int positionY)
-        {
-            for (int i = -1; i <= 1; i++)
+            if (row < 0 || row >= gridHeight || col < 0 || col >= gridWidth)
             {
-                for (int j = -1; j <= 1; j++)
-                {
-                    if (i == 0 && j == 0)
-                        continue;
-
-                    int neighbourX = positionX + i;
-                    int neighbourY = positionY + j;
-
-                    if (neighbourX >= 0 && neighbourX < gridHeight && neighbourY >= 0 && neighbourY < gridWidth)
-                    {
-                        (nextGrid[neighbourX, neighbourY] as Resident).LiveNeighbors = GetNextLiveNeighbours(neighbourX, neighbourY);
-                    }
-                }
+                return;
             }
+
+            CurrentState[row, col] = CellState.Alive;
+            CurrentGrid[row, col] = CellFactory.GetCell(CellState.Alive);
         }
 
-        private int GetNextLiveNeighbours(int positionX, int positionY)
+        private int GetLiveNeighbours(CellState[,] stateGrid, int positionX, int positionY)
         {
             int liveNeighbours = 0;
             for (int i = -1; i <= 1; i++)
@@ -139,40 +87,16 @@ namespace GameOfLife.Library
                 for (int j = -1; j <= 1; j++)
                 {
                     if (i == 0 && j == 0)
-                        continue;
-
-                    int neighbourX = positionX + i;
-                    int neighbourY = positionY + j;
-
-                    if (neighbourX >= 0 && neighbourX < gridHeight && neighbourY >= 0 && neighbourY < gridWidth)
                     {
-                        if ((nextGrid[neighbourX, neighbourY] as Resident).State == CellState.Alive)
-                        {
-                            liveNeighbours++;
-                        }
+                        continue;
                     }
-                }
-            }
-
-            return liveNeighbours;
-        }
-
-        private int GetLiveNeighbours(int positionX, int positionY)
-        {
-            int liveNeighbours = 0;
-            for (int i = -1; i <= 1; i++)
-            {
-                for (int j = -1; j <= 1; j++)
-                {
-                    if (i == 0 && j == 0)
-                        continue;
 
                     int neighbourX = positionX + i;
                     int neighbourY = positionY + j;
 
                     if (neighbourX >= 0 && neighbourX < gridHeight && neighbourY >= 0 && neighbourY < gridWidth)
                     {
-                        if ((CurrentGrid[neighbourX, neighbourY] as Resident).State == CellState.Alive)
+                        if (stateGrid[neighbourX, neighbourY] == CellState.Alive)
                         {
                             liveNeighbours++;
                         }
@@ -185,51 +109,61 @@ namespace GameOfLife.Library
 
         public void Randomise()
         {
-            Random random = new Random();
+            var localRandom = new ThreadLocal<Random>(() => new Random(Guid.NewGuid().GetHashCode()));
 
             Parallel.For(0, gridHeight, row =>
             {
+                var random = localRandom.Value;
                 for (int col = 0; col < gridWidth; col++)
                 {
                     var next = random.Next(6);
                     var newState = next < 5 ? CellState.Dead : CellState.Alive;
                     CurrentState[row, col] = newState;
-                    (CurrentGrid[row, col] as Resident).State = newState;
+                    CurrentGrid[row, col] = CellFactory.GetCell(newState);
                 }
             });
 
-            Parallel.For(0, gridHeight, row =>
-            {
-                for (int col = 0; col < gridWidth; col++)
-                {
-                    (CurrentGrid[row, col] as Resident).LiveNeighbors = GetLiveNeighbours(row, col);
-                }
-            });
+            localRandom.Dispose();
+        }
+
+        private void SwapBuffers()
+        {
+            var oldState = CurrentState;
+            CurrentState = nextState;
+            nextState = oldState;
+
+            var oldGrid = CurrentGrid;
+            CurrentGrid = nextGrid;
+            nextGrid = oldGrid;
         }
 
         public void GetObjectData(SerializationInfo info, StreamingContext context)
         {
             info.AddValue("gridHeight", gridHeight);
             info.AddValue("gridWidth", gridWidth);
-            info.AddValue("CurrentGrid", CurrentGrid);
-            info.AddValue("nextGrid", nextGrid);
+            info.AddValue("CurrentState", CurrentState);
+            info.AddValue("nextState", nextState);
         }
 
         public LifeGrid(SerializationInfo info, StreamingContext ctxt)
         {
-            this.gridHeight = info.GetInt32("gridHeight");
-            this.gridWidth = info.GetInt32("gridWidth");
+            gridHeight = info.GetInt32("gridHeight");
+            gridWidth = info.GetInt32("gridWidth");
 
-            CurrentState = new CellState[gridHeight, gridWidth];
-            nextState = new CellState[gridHeight, gridWidth];
+            CurrentState = (CellState[,])info.GetValue("CurrentState", typeof(CellState[,]));
+            nextState = (CellState[,])info.GetValue("nextState", typeof(CellState[,]));
 
-            this.prototype = CellFactory.GetCell();
+            CurrentGrid = new ICell[gridHeight, gridWidth];
+            nextGrid = new ICell[gridHeight, gridWidth];
 
-            this.CurrentGrid = new ICell[gridHeight, gridWidth];
-            this.nextGrid = new ICell[gridHeight, gridWidth];
-
-            this.CurrentGrid = (ICell[,])info.GetValue("CurrentGrid", typeof(ICell[,]));
-            this.nextGrid = (ICell[,])info.GetValue("nextGrid", typeof(ICell[,]));
+            Parallel.For(0, gridHeight, row =>
+            {
+                for (int col = 0; col < gridWidth; col++)
+                {
+                    CurrentGrid[row, col] = CellFactory.GetCell(CurrentState[row, col]);
+                    nextGrid[row, col] = CellFactory.GetCell(nextState[row, col]);
+                }
+            });
         }
     }
 }

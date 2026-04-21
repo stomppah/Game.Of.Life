@@ -11,13 +11,8 @@ namespace GameOfLife.Library.Tests
         [InlineData(1)]
         public void LiveCell_LessThanTwoLiveNeighbours_Dies(int liveNeighbours)
         {
-            var currentCell = new Resident()
-            {
-                State = CellState.Alive,
-                LiveNeighbors = liveNeighbours
-            };
-
-            CellState result = LifeRules.GetNewState(currentCell.State, currentCell.LiveNeighbors);
+            var currentCell = new Resident(CellState.Alive);
+            CellState result = LifeRules.GetNewState(currentCell.State, liveNeighbours);
 
             Assert.Equal(CellState.Dead, result);
         }
@@ -28,13 +23,8 @@ namespace GameOfLife.Library.Tests
         [InlineData(3)]
         public void LiveCell_TwoOrThreeLiveNeighbours_Lives(int liveNeighbours)
         {
-            var currentCell = new Resident()
-            {
-                State = CellState.Alive,
-                LiveNeighbors = liveNeighbours
-            };
-
-            CellState result = LifeRules.GetNewState(currentCell.State, currentCell.LiveNeighbors);
+            var currentCell = new Resident(CellState.Alive);
+            CellState result = LifeRules.GetNewState(currentCell.State, liveNeighbours);
 
             Assert.Equal(CellState.Alive, result);
         }
@@ -48,13 +38,8 @@ namespace GameOfLife.Library.Tests
         [InlineData(8)]
         public void LiveCell_MoreThanThreeLiveNeighbours_Dies(int liveNeighbours)
         {
-            var currentCell = new Resident()
-            {
-                State = CellState.Alive,
-                LiveNeighbors = liveNeighbours
-            };
-
-            CellState result = LifeRules.GetNewState(currentCell.State, currentCell.LiveNeighbors);
+            var currentCell = new Resident(CellState.Alive);
+            CellState result = LifeRules.GetNewState(currentCell.State, liveNeighbours);
 
             Assert.Equal(CellState.Dead, result);
         }
@@ -63,13 +48,8 @@ namespace GameOfLife.Library.Tests
         [Fact]
         public void DeadCell_ExactlyThreeLiveNeighbours_Lives()
         {
-            var currentCell = new Resident()
-            {
-                State = CellState.Dead,
-                LiveNeighbors = 3
-            };
-
-            CellState result = LifeRules.GetNewState(currentCell.State, currentCell.LiveNeighbors);
+            var currentCell = new Resident(CellState.Dead);
+            CellState result = LifeRules.GetNewState(currentCell.State, 3);
 
             Assert.Equal(CellState.Alive, result);
         }
@@ -80,13 +60,8 @@ namespace GameOfLife.Library.Tests
         [InlineData(2)]
         public void DeadCell_LessThanThreeLiveNeighbours_Dies(int liveNeighbours)
         {
-            var currentCell = new Resident()
-            {
-                State = CellState.Dead,
-                LiveNeighbors = liveNeighbours
-            };
-
-            CellState result = LifeRules.GetNewState(currentCell.State, currentCell.LiveNeighbors);
+            var currentCell = new Resident(CellState.Dead);
+            CellState result = LifeRules.GetNewState(currentCell.State, liveNeighbours);
 
             Assert.Equal(CellState.Dead, result);
         }
@@ -99,13 +74,8 @@ namespace GameOfLife.Library.Tests
         [InlineData(8)]
         public void DeadCell_MoreThanThreeLiveNeighbours_Dies(int liveNeighbours)
         {
-            var currentCell = new Resident()
-            {
-                State = CellState.Dead,
-                LiveNeighbors = liveNeighbours
-            };
-
-            CellState result = LifeRules.GetNewState(currentCell.State, currentCell.LiveNeighbors);
+            var currentCell = new Resident(CellState.Dead);
+            CellState result = LifeRules.GetNewState(currentCell.State, liveNeighbours);
 
             Assert.Equal(CellState.Dead, result);
         }
