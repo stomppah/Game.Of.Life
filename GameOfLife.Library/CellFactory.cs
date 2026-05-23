@@ -6,21 +6,17 @@ namespace GameOfLife.Library
 {
     public static class CellFactory
     {
-        private static HashSet<ICell> hashSet = new HashSet<ICell>();
+        private static readonly ICell DeadCell = new Resident(CellState.Dead);
+        private static readonly ICell AliveCell = new Resident(CellState.Alive);
 
         public static ICell GetCell()
         {
-            ICell c = null;
+            return DeadCell;
+        }
 
-            if(hashSet.Count != 0)
-            {
-                ICell[] arr = new ICell[1];
-                hashSet.CopyTo(arr);
-                return arr[0];
-            }
-            var newres = new Resident();
-            hashSet.Add(newres);
-            return newres;
+        public static ICell GetCell(CellState state)
+        {
+            return state == CellState.Alive ? AliveCell : DeadCell;
         }
     }
 }

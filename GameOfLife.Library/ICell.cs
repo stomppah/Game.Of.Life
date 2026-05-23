@@ -7,6 +7,7 @@ namespace GameOfLife.Library
 {
     public interface ICell
     {
+        CellState State { get; }
         ICell Create();
     }
 
@@ -32,6 +33,8 @@ namespace GameOfLife.Library
             }
         }
 
+        public CellState State => CellState.Dead;
+
         public ICell Create()
         {
             return new Neighborhood(gridHeight, gridWidth, grid[0, 0]);
@@ -41,15 +44,16 @@ namespace GameOfLife.Library
     [Serializable()]
     public class Resident : ICell
     {
-        private static Color BORDER_COLOR = Color.DarkGoldenrod;
-        private static Color LIVE_COLOR     = Color.Green;
-        private static Color DEAD_COLOR   = Color.LightGoldenrodYellow;
-        public CellState State { get; set; }
-        public int LiveNeighbors { get; set; }
+        public Resident(CellState state)
+        {
+            State = state;
+        }
+
+        public CellState State { get; }
 
         public ICell Create()
         {
-            return new Resident() { State = CellState.Dead, LiveNeighbors = 0 };
+            return this;
         }
     }
 }

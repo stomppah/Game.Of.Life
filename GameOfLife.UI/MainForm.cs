@@ -100,50 +100,50 @@ namespace GameOfLife.UI
 
         private void saveBtn_Click(object sender, EventArgs e)
         {
-            string saveFile = "";
-            saveFileDialog1.Title = "Save current state of the game.";
-            saveFileDialog1.FileName = "";
+            //string saveFile = "";
+            //saveFileDialog1.Title = "Save current state of the game.";
+            //saveFileDialog1.FileName = "";
 
-            saveFileDialog1.Filter = "GOL Files|*.gol";
+            //saveFileDialog1.Filter = "GOL Files|*.gol";
 
-            if (saveFileDialog1.ShowDialog() != DialogResult.Cancel)
-            {
-                saveFile = saveFileDialog1.FileName;
+            //if (saveFileDialog1.ShowDialog() != DialogResult.Cancel)
+            //{
+            //    saveFile = saveFileDialog1.FileName;
 
-                Stream stream = File.Open(saveFile, FileMode.Create);
-                BinaryFormatter bformatter = new BinaryFormatter();
+            //    Stream stream = File.Open(saveFile, FileMode.Create);
+            //    BinaryFormatter bformatter = new BinaryFormatter();
 
-                Console.WriteLine("Writing GOL Information");
-                bformatter.Serialize(stream, lifeGrid);
-                stream.Close();
-            }
+            //    Console.WriteLine("Writing GOL Information");
+            //    bformatter.Serialize(stream, lifeGrid);
+            //    stream.Close();
+            //}
         }
 
         private void loadBtn_Click(object sender, EventArgs e)
         {
-            string loadFile = "";
-            openFileDialog1.Title = "Load saved game state.";
-            openFileDialog1.FileName = "";
+            //string loadFile = "";
+            //openFileDialog1.Title = "Load saved game state.";
+            //openFileDialog1.FileName = "";
 
-            openFileDialog1.Filter = "GOL Files|*.gol";
+            //openFileDialog1.Filter = "GOL Files|*.gol";
 
-            if (openFileDialog1.ShowDialog() != DialogResult.Cancel)
-            {
-                loadFile = openFileDialog1.FileName;
+            //if (openFileDialog1.ShowDialog() != DialogResult.Cancel)
+            //{
+            //    loadFile = openFileDialog1.FileName;
 
-                //Clear mp for further usage.
-                //m_Grid = null;
+            //    //Clear mp for further usage.
+            //    //m_Grid = null;
 
-                //Open the file written above and read values from it.
-                Stream stream = File.Open(loadFile, FileMode.Open);
-                BinaryFormatter bformatter = new BinaryFormatter();
+            //    //Open the file written above and read values from it.
+            //    Stream stream = File.Open(loadFile, FileMode.Open);
+            //    BinaryFormatter bformatter = new BinaryFormatter();
 
-                Console.WriteLine("Reading GOL Information");
-                this.lifeGrid = (LifeGrid)bformatter.Deserialize(stream);
-                ShowGrid(this.lifeGrid.CurrentGrid);
-                stream.Close();
-                Refresh();
-            }
+            //    Console.WriteLine("Reading GOL Information");
+            //    this.lifeGrid = (LifeGrid)bformatter.Deserialize(stream);
+            //    ShowGrid(this.lifeGrid.CurrentGrid);
+            //    stream.Close();
+            //    Refresh();
+            //}
         }
 
         private void canvas_MouseMove(object sender, MouseEventArgs e)

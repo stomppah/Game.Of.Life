@@ -14,12 +14,14 @@ namespace GameOfLife.Services
             int y = 0;
             int rowLength = currentGrid.GetUpperBound(1) + 1;
 
-            foreach (Resident resident in currentGrid)
+            using var gridPen = new Pen(Color.DarkGray);
+
+            foreach (ICell resident in currentGrid)
             {
                 if (resident.State == CellState.Alive)
                 {
                     graphics.FillRectangle(alive, x * cellPixelSize, y * cellPixelSize, cellPixelSize, cellPixelSize);
-                    graphics.DrawRectangle(new Pen(Color.DarkGray), x * cellPixelSize, y * cellPixelSize, cellPixelSize, cellPixelSize);
+                    graphics.DrawRectangle(gridPen, x * cellPixelSize, y * cellPixelSize, cellPixelSize, cellPixelSize);
                 }
 
                 x++;
