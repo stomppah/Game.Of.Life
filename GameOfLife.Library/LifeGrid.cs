@@ -17,6 +17,10 @@ namespace GameOfLife.Library
         public ICell[,] CurrentGrid;
         private ICell[,] nextGrid;
 
+        // Flyweight ids for each grid position — one shared ICellType object per id.
+        // Cell types don't change between generations, so a single array is sufficient.
+        public CellTypeId[,] CellTypeIds;
+
         public CellState State => CellState.Dead;
 
         public LifeGrid(int gridHeight, int gridWidth) : this(gridHeight, gridWidth, CellFactory.GetCell()) { }
@@ -31,6 +35,8 @@ namespace GameOfLife.Library
 
             CurrentGrid = new ICell[gridHeight, gridWidth];
             nextGrid = new ICell[gridHeight, gridWidth];
+
+            CellTypeIds = new CellTypeId[gridHeight, gridWidth]; // defaults to Standard (0)
 
             Parallel.For(0, gridHeight, row =>
             {
@@ -56,13 +62,33 @@ namespace GameOfLife.Library
                 for (int col = 0; col < gridWidth; col++)
                 {
                     int liveNeighbours = GetLiveNeighbours(CurrentState, row, col);
-                    var newState = LifeRules.GetNewState(CurrentState[row, col], liveNeighbours);
+                    var type = CellTypeRegistry.Get(CellTypeIds[row, col]);
+                    var newState = type.GetNextState(CurrentState[row, col], liveNeighbours);
                     nextState[row, col] = newState;
                     nextGrid[row, col] = CellFactory.GetCell(newState);
                 }
             });
 
             SwapBuffers();
+        }
+
+        public void SetCellType(int row, int col, CellTypeId typeId)
+        {
+            if (row >= 0 && row < gridHeight && col >= 0 && col < gridWidth)
+                CellTypeIds[row, col] = typeId;
+        }
+
+        public void RandomiseCellTypes()
+        {
+            var typeCount = System.Enum.GetValues(typeof(CellTypeId)).Length;
+            var localRandom = new ThreadLocal<Random>(() => new Random(Guid.NewGuid().GetHashCode()));
+            Parallel.For(0, gridHeight, row =>
+            {
+                var rng = localRandom.Value;
+                for (int col = 0; col < gridWidth; col++)
+                    CellTypeIds[row, col] = (CellTypeId)rng.Next(typeCount);
+            });
+            localRandom.Dispose();
         }
 
         public void AddAliveCell(int x, int y, int cellPixelSize)
@@ -143,6 +169,7 @@ namespace GameOfLife.Library
             info.AddValue("gridWidth", gridWidth);
             info.AddValue("CurrentState", CurrentState);
             info.AddValue("nextState", nextState);
+            info.AddValue("CellTypeIds", CellTypeIds);
         }
 
         public LifeGrid(SerializationInfo info, StreamingContext ctxt)
@@ -152,6 +179,16 @@ namespace GameOfLife.Library
 
             CurrentState = (CellState[,])info.GetValue("CurrentState", typeof(CellState[,]));
             nextState = (CellState[,])info.GetValue("nextState", typeof(CellState[,]));
+
+            // Graceful fallback: old save files don't include CellTypeIds (all default to Standard)
+            try
+            {
+                CellTypeIds = (CellTypeId[,])info.GetValue("CellTypeIds", typeof(CellTypeId[,]));
+            }
+            catch (SerializationException)
+            {
+                CellTypeIds = new CellTypeId[gridHeight, gridWidth];
+            }
 
             CurrentGrid = new ICell[gridHeight, gridWidth];
             nextGrid = new ICell[gridHeight, gridWidth];
